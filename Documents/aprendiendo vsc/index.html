@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>J.S Mobile | Servicio Técnico & Tienda</title>
+    <style>
+        :root { 
+            --azul: #00d2ff; --verde: #a6ce39; --fondo: #010812; 
+            --tarjeta: rgba(255, 255, 255, 0.05); --dorado: #ffcc00; --rojo: #ff3b3b; 
+        }
+
+        body { 
+            background: var(--fondo); color: #fff; font-family: 'Segoe UI', sans-serif; 
+            margin: 0; padding: 15px; padding-bottom: 120px;
+        }
+
+        /* HEADER */
+        header { 
+            display: flex; align-items: center; justify-content: center; 
+            gap: 15px; padding: 15px 0; border-bottom: 1px solid rgba(0, 210, 255, 0.2);
+        }
+        .logo-img { 
+            width: 60px; height: 60px; border-radius: 50%; 
+            border: 2px solid var(--verde); object-fit: cover;
+            box-shadow: 0 0 15px var(--azul);
+        }
+        .titulo-area h1 { font-size: 22px; margin: 0; text-transform: uppercase; font-weight: 900; }
+        .titulo-area h1 span { color: var(--verde); }
+        .sub { color: var(--azul); font-size: 10px; font-weight: bold; letter-spacing: 1px; }
+
+        /* BUSCADOR */
+        .search-container { margin: 20px 0; }
+        #buscador { 
+            width: 100%; padding: 12px 15px; border-radius: 12px; 
+            border: 1px solid var(--azul); background: rgba(255,255,255,0.05); 
+            color: white; font-size: 14px; outline: none; box-sizing: border-box;
+        }
+
+        /* ICONOS DE GARANTÍA */
+        .garantia-box { 
+            display: grid; grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; margin-bottom: 20px; text-align: center;
+        }
+        .garantia-item { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; border: 1px solid rgba(166,206,57,0.1); }
+        .garantia-item span { display: block; font-size: 18px; margin-bottom: 5px; }
+        .garantia-item p { font-size: 9px; margin: 0; color: var(--verde); font-weight: bold; text-transform: uppercase; }
+
+        /* BOTÓN SOPORTE */
+        .btn-atencion { 
+            background: var(--verde); color: #000; border: none; width: 100%; 
+            padding: 12px; border-radius: 10px; font-weight: 800; font-size: 12px; 
+            cursor: pointer; margin-bottom: 20px;
+        }
+
+        /* CATEGORÍAS */
+        .categorias-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; }
+        .categorias-bar::-webkit-scrollbar { display: none; }
+        .btn-cat { 
+            background: var(--tarjeta); color: #ccc; border: 1px solid #333; 
+            padding: 8px 18px; border-radius: 20px; white-space: nowrap; font-size: 12px;
+        }
+        .btn-cat.active { background: var(--azul); color: #000; font-weight: bold; }
+
+        /* GRID PRODUCTOS */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; min-height: 300px; }
+        .card { background: var(--tarjeta); padding: 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); position: relative; }
+        .card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; }
+        .card h3 { font-size: 13px; margin: 8px 0; height: 32px; overflow: hidden; }
+        .precio { color: var(--dorado); font-weight: 800; font-size: 16px; display: block; margin-bottom: 8px; }
+        .btn-add { background: rgba(166,206,57,0.1); color: var(--verde); border: 1px solid var(--verde); width: 100%; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: bold; }
+
+        /* SKELETON ANIMATION (NUEVO) */
+        @keyframes skeleton-loading {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-card { background: var(--tarjeta); padding: 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .skeleton-box { 
+            background: linear-gradient(90deg, #0a111e 25%, #162235 50%, #0a111e 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        /* FLOAT BTNS */
+        .float-btns { position: fixed; bottom: 25px; right: 20px; display: flex; flex-direction: column; gap: 12px; z-index: 1000; }
+        .btn-float { width: 55px; height: 55px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .btn-wa { background: #25D366; color: white; }
+        .btn-cart { background: var(--azul); color: #000; position: relative; }
+        .badge { position: absolute; top: -2px; right: -2px; background: var(--rojo); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--fondo); }
+
+        /* MODAL CARRITO */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-content { background: #0a101a; padding: 25px; border-radius: 20px; width: 85%; max-width: 380px; border: 1px solid var(--azul); }
+        .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; font-size: 13px; }
+
+        /* ADMIN */
+        #panel-admin { display: none; background: #111; padding: 15px; border-radius: 15px; border: 1px solid var(--azul); margin-bottom: 20px; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0; background: #000; border: 1px solid #333; color: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <button onclick="abrirAdmin()" style="position:absolute; opacity:0.1; top:0; left:0; width:40px; height:40px; border:none; background:none;">⚙️</button>
+
+    <header>
+        <img src="img/logo-js.jpg" alt="Logo JS" class="logo-img">
+        <div class="titulo-area">
+            <h1>J.S <span>MOBILE</span></h1>
+            <p class="sub">CALI | SERVICIO TÉCNICO</p>
+        </div>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="buscador" placeholder="🔍 Buscar repuesto o celular..." onkeyup="buscarProducto()">
+    </div>
+
+    <div class="garantia-box">
+        <div class="garantia-item"><span>🛡️</span><p>Garantía<br>Real</p></div>
+        <div class="garantia-item"><span>💎</span><p>Calidad<br>Original</p></div>
+        <div class="garantia-item"><span>⚡</span><p>Reparación<br>Express</p></div>
+    </div>
+
+    <button class="btn-atencion" onclick="window.open('https://wa.me/573136196417?text=Hola, necesito soporte técnico')">SOLICITAR SERVICIO TÉCNICO</button>
+
+    <div class="categorias-bar">
+        <button class="btn-cat active" onclick="filtrar('todos', this)">Todos</button>
+        <button class="btn-cat" onclick="filtrar('iphone', this)">iPhones</button>
+        <button class="btn-cat" onclick="filtrar('android', this)">Android</button>
+        <button class="btn-cat" onclick="filtrar('pantalla', this)">Pantallas</button>
+        <button class="btn-cat" onclick="filtrar('accesorio', this)">Accesorios</button>
+    </div>
+
+    <div id="panel-admin">
+        <h3 style="color:var(--verde); margin:0;">Nuevo Producto</h3>
+        <input type="text" id="p-nom" placeholder="Nombre">
+        <input type="number" id="p-pre" placeholder="Precio">
+        <select id="p-cat">
+            <option value="iphone">iPhone</option>
+            <option value="android">Android</option>
+            <option value="pantalla">Pantalla</option>
+            <option value="accesorio">Accesorio</option>
+        </select>
+        <input type="file" id="p-fot" accept="image/*">
+        <button onclick="guardar()" style="background:var(--verde); width:100%; padding:10px; border:none; border-radius:8px; font-weight:bold; margin-top:10px; color:black;">PUBLICAR</button>
+        <button onclick="cerrarAdmin()" style="color:red; background:none; border:none; width:100%; margin-top:5px;">Cerrar</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="float-btns">
+        <button class="btn-float btn-wa" onclick="window.open('https://wa.me/573136196417')">💬</button>
+        <button class="btn-float btn-cart" onclick="abrirCarrito()">🛒 <div class="badge" id="cart-count">0</div></button>
+    </div>
+
+    <div id="modal-cart" class="modal">
+        <div class="modal-content">
+            <h2 style="color:var(--azul); margin:0 0 15px 0;">Tu Pedido</h2>
+            <div id="cart-list"></div>
+            <div id="cart-total" style="text-align:right; font-size:18px; color:var(--dorado); font-weight:bold; margin-top:15px; border-top:1px solid #333; padding-top:10px;">Total: $0</div>
+            <button onclick="enviarWhatsApp()" style="background:#25D366; color:white; border:none; width:100%; padding:15px; border-radius:10px; font-weight:bold; margin-top:20px;">CONFIRMAR POR WHATSAPP</button>
+            <button onclick="cerrarCarrito()" style="background:none; border:none; color:#777; width:100%; margin-top:10px;">Seguir comprando</button>
+        </div>
+    </div>
+
+    <script>
+        let productos = JSON.parse(localStorage.getItem('JS_FINAL_STORE_V8')) || [];
+        let carrito = [];
+        let admin = false;
+        let filtroActual = 'todos';
+
+        // FUNCIÓN DIBUJAR CON SKELETONS
+        function dibujar() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = "";
+            
+            // 1. Mostrar Esqueletos (Animación de carga)
+            for (let i = 0; i < 4; i++) {
+                grid.innerHTML += `
+                    <div class="skeleton-card">
+                        <div class="skeleton-box" style="width:100%; aspect-ratio:1/1; margin-bottom:10px;"></div>
+                        <div class="skeleton-box" style="width:80%; height:12px; margin-bottom:8px;"></div>
+                        <div class="skeleton-box" style="width:50%; height:16px; margin-bottom:10px;"></div>
+                        <div class="skeleton-box" style="width:100%; height:30px;"></div>
+                    </div>`;
+            }
+
+            // 2. Cargar productos reales después de 800ms
+            setTimeout(() => {
+                grid.innerHTML = "";
+                let filtrados = filtroActual === 'todos' ? productos : productos.filter(p => p.cat === filtroActual);
+                
+                if(filtrados.length === 0) {
+                    grid.innerHTML = "<p style='grid-column:span 2; text-align:center; padding:40px; color:#444;'>No hay productos disponibles.</p>";
+                    return;
+                }
+
+                filtrados.forEach(p => {
+                    grid.innerHTML += `
+                        <div class="card">
+                            ${admin ? `<button style="position:absolute; right:5px; top:5px; background:red; border:none; color:white; border-radius:50%; width:22px; height:22px;" onclick="eliminar(${p.id})">X</button>` : ''}
+                            <img src="${p.img}">
+                            <h3>${p.nombre}</h3>
+                            <span class="precio">$${Number(p.precio).toLocaleString('es-CO')}</span>
+                            <button class="btn-add" onclick="agregarAlCarrito(${p.id})">Añadir 🛒</button>
+                        </div>`;
+                });
+            }, 800);
+        }
+
+        function buscarProducto() {
+            let input = document.getElementById('buscador').value.toLowerCase();
+            let cards = document.getElementsByClassName('card');
+            for (let card of cards) {
+                let nombre = card.querySelector('h3').innerText.toLowerCase();
+                card.style.display = nombre.includes(input) ? "" : "none";
+            }
+        }
+
+        function abrirAdmin() { if(prompt("Clave de acceso:") === "2024") { admin = true; document.getElementById('panel-admin').style.display = "block"; dibujar(); } }
+        function cerrarAdmin() { admin = false; document.getElementById('panel-admin').style.display = "none"; dibujar(); }
+
+        function guardar() {
+            const nom = document.getElementById('p-nom').value;
+            const pre = document.getElementById('p-pre').value;
+            const cat = document.getElementById('p-cat').value;
+            const fot = document.getElementById('p-fot').files[0];
+            if(!nom || !pre || !fot) return alert("Faltan datos");
+            const reader = new FileReader();
+            reader.readAsDataURL(fot);
+            reader.onload = function() {
+                productos.push({ id: Date.now(), nombre: nom, precio: pre, cat: cat, img: reader.result });
+                localStorage.setItem('JS_FINAL_STORE_V8', JSON.stringify(productos));
+                dibujar();
+                alert("¡Producto publicado!");
+                document.getElementById('p-nom').value = "";
+                document.getElementById('p-pre').value = "";
+            };
+        }
+
+        function eliminar(id) { 
+            if(confirm("¿Eliminar producto?")) {
+                productos = productos.filter(p => p.id !== id); 
+                localStorage.setItem('JS_FINAL_STORE_V8', JSON.stringify(productos)); 
+                dibujar(); 
+            }
+        }
+
+        function filtrar(c, b) {
+            filtroActual = c;
+            document.querySelectorAll('.btn-cat').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            dibujar();
+        }
+
+        function agregarAlCarrito(id) {
+            const p = productos.find(x => x.id === id);
+            carrito.push(p);
+            document.getElementById('cart-count').innerText = carrito.length;
+            // Pequeña vibración visual al añadir
+            event.target.innerText = "¡Listo! ✅";
+            setTimeout(() => event.target.innerText = "Añadir 🛒", 1000);
+        }
+
+        function abrirCarrito() {
+            const list = document.getElementById('cart-list');
+            list.innerHTML = "";
+            let total = 0;
+            if(carrito.length === 0) {
+                list.innerHTML = "<p style='text-align:center; color:#555;'>Tu carrito está vacío</p>";
+            } else {
+                carrito.forEach((p, i) => {
+                    total += Number(p.precio);
+                    list.innerHTML += `<div class="cart-item"><span>${p.nombre}</span><b>$${Number(p.precio).toLocaleString('es-CO')}</b></div>`;
+                });
+            }
+            document.getElementById('cart-total').innerText = `Total: $${total.toLocaleString('es-CO')}`;
+            document.getElementById('modal-cart').style.display = "flex";
+        }
+
+        function cerrarCarrito() { document.getElementById('modal-cart').style.display = "none"; }
+
+        function enviarWhatsApp() {
+            if(carrito.length === 0) return alert("Agrega algo al carrito primero");
+            let msj = "Hola *J.S Mobile*, quiero este pedido:%0A";
+            let total = 0;
+            carrito.forEach(p => {
+                msj += `- ${p.nombre} ($${Number(p.precio).toLocaleString('es-CO')})%0A`;
+                total += Number(p.precio);
+            });
+            msj += `%0A*TOTAL: $${total.toLocaleString('es-CO')}*`;
+            window.open(`https://wa.me/573136196417?text=${msj}`);
+        }
+
+        window.onload = dibujar;
+    </script>
+</body>
+</html>
